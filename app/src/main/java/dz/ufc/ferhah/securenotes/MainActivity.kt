@@ -1,47 +1,66 @@
+
 package dz.ufc.ferhah.securenotes
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import dz.ufc.ferhah.securenotes.ui.theme.SecureNotesTheme
+import androidx.compose.ui.unit.dp
+
+private const val TAG = "SecureNotes"
 
 class MainActivity : ComponentActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+
         setContent {
-            SecureNotesTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+            MaterialTheme {
+                NoteScreen()
             }
         }
     }
 }
 
 @Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
+fun NoteScreen() {
 
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    SecureNotesTheme {
-        Greeting("Android")
+    var note by remember { mutableStateOf("") }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+
+        Text(
+            text = "SecureNotes",
+            style = MaterialTheme.typography.headlineMedium
+        )
+
+        OutlinedTextField(
+            value = note,
+            onValueChange = { note = it },
+            label = {
+                Text("Note (données fictives)")
+            },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Button(
+            onClick = {
+                // VERSION VOLONTAIREMENT FAIBLE
+                // À corriger à l'étape 5
+                val noteId = java.util.UUID.randomUUID().toString().take(8)
+                Log.d(TAG, "Note enregistrée (id=$noteId)")
+            }
+        ) {
+            Text("Enregistrer")
+        }
     }
 }
