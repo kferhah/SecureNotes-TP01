@@ -2,65 +2,88 @@
 package dz.ufc.ferhah.securenotes
 
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import android.content.Intent
 
-private const val TAG = "SecureNotes"
+// ======================================
+// ViewModel
+// ======================================
+
+class NotesViewModel : ViewModel() {
+
+    val saisie = mutableStateOf("")
+    val notes = mutableStateOf(listOf<String>())
+    val message = mutableStateOf("")
+
+    // Relier le champ au ViewModel
+    fun modifierSaisie(texte: String) {
+        saisie.value = texte
+        message.value = ""
+    }
+
+    //  À compléter ultérieurement
+    fun ajouterNote() {
+        val texte = saisie.value.trim()
+        if (texte.isEmpty()) {
+            message.value = "Écrivez une note."
+        } else {
+            notes.value = notes.value + texte
+            saisie.value = ""
+            message.value = ""
+        }
+
+    }
+}
+
+// ======================================
+// MainActivity
+// ======================================
 
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        val model = ViewModelProvider(this)[NotesViewModel::class.java]
+
         setContent {
             MaterialTheme {
-                NoteScreen()
+
+                Column(Modifier.padding(32.dp)) {
+
+                    Text(text = "SecureNotes")
+
+                    // Bouton pour ouvrir DetailActivity
+                    Button(onClick = {
+                        val demande = Intent(this@MainActivity,DetailActivity::class.java)
+                        demande.putExtra("note_id", "1")
+                        startActivity(demande)
+                    }) {
+                        Text("Ouvrir la note de démonstration")
+                    }
+
+                    OutlinedTextField(
+                        value = model.saisie.value,
+                        onValueChange = model::modifierSaisie,
+                        label = { Text("Nouvelle note") }
+                    )
+
+                    Button(onClick = model::ajouterNote) { Text("Ajouter") }
+
+                    Text(model.message.value)
+
+                    model.notes.value.forEach { note -> Text(note) }
+
+                }
             }
-        }
-    }
-}
-
-@Composable
-fun NoteScreen() {
-
-    var note by remember { mutableStateOf("") }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-
-        Text(
-            text = "SecureNotes",
-            style = MaterialTheme.typography.headlineMedium
-        )
-
-        OutlinedTextField(
-            value = note,
-            onValueChange = { note = it },
-            label = {
-                Text("Note (données fictives)")
-            },
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Button(
-            onClick = {
-                // VERSION VOLONTAIREMENT FAIBLE
-                // À corriger à l'étape 5
-                val noteId = java.util.UUID.randomUUID().toString().take(8)
-                Log.d(TAG, "Note enregistrée (id=$noteId)")
-            }
-        ) {
-            Text("Enregistrer")
         }
     }
 }
